@@ -279,12 +279,14 @@ local function rgb_la_nativ(rgb, deschis)
   return reaper.ColorToNative(math.floor(r + 0.5), math.floor(g + 0.5), math.floor(b + 0.5)) | 0x1000000
 end
 
-local function coloreaza_track(tr, familie, copil)
+local function coloreaza_track(tr, familie, copil, fortare)
   local rgb = familie and CONFIG.CULORI[familie]
   if not rgb then return end
   local cur = math.floor(reaper.GetMediaTrackInfo_Value(tr, "I_CUSTOMCOLOR") + 0.5)
-  if cur ~= 0 and not CONFIG.SUPRASCRIE_CULORI_MANUALE then return end
+  if cur ~= 0 and not fortare and not CONFIG.SUPRASCRIE_CULORI_MANUALE then return end
   local c = rgb_la_nativ(rgb, copil and CONFIG.COPII_MAI_DESCHISI)
+  -- SetTrackColor este API-ul dedicat; SetMediaTrackInfo_Value păstrează compatibilitatea.
+  if reaper.SetTrackColor then reaper.SetTrackColor(tr, c) end
   reaper.SetMediaTrackInfo_Value(tr, "I_CUSTOMCOLOR", c)
   -- memorăm că e culoare „automată" (folosit de AutoColor_Tracks.lua)
   reaper.SetProjExtState(0, CONFIG.EXTSTATE, reaper.GetTrackGUID(tr), tostring(c))
@@ -570,11 +572,11 @@ local function construieste_structura()
     REG.bus_lista[#REG.bus_lista + 1] = { cheie = g.cheie, track = bus, familie = fam }
     seteaza_depth(bus, (#g.copii > 0) and 1 or 0)
     reaper.SetMediaTrackInfo_Value(bus, "I_FOLDERCOMPACT", CONFIG.FOLDER_COMPACT)
-    coloreaza_track(bus, fam, false)
+    coloreaza_track(bus, fam, false, true)
     for i, nume in ipairs(g.copii) do
       local tr = creeaza_track(nume)
       seteaza_depth(tr, (i == #g.copii) and -1 or 0)   -- ultimul copil închide folderul
-      coloreaza_track(tr, fam, true)
+      coloreaza_track(tr, fam, true, true)
       REG.copii[#REG.copii + 1] = { track = tr, cheie = g.cheie }
     end
   end
@@ -583,11 +585,11 @@ local function construieste_structura()
   REG.fx_folder = fxf
   seteaza_depth(fxf, (#CONFIG.FX_BUSES > 0) and 1 or 0)
   reaper.SetMediaTrackInfo_Value(fxf, "I_FOLDERCOMPACT", CONFIG.FOLDER_COMPACT)
-  coloreaza_track(fxf, "fx", false)
+  coloreaza_track(fxf, "fx", false, true)
   for i, f in ipairs(CONFIG.FX_BUSES) do
     local tr = creeaza_track(f.nume)
     seteaza_depth(tr, (i == #CONFIG.FX_BUSES) and -1 or 0)
-    coloreaza_track(tr, "fx", true)
+    coloreaza_track(tr, "fx", true, true)
     REG.fx[f.id] = tr
   end
 end
