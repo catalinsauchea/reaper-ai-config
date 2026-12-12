@@ -199,6 +199,7 @@ local CONFIG = {
       { tip = "refren",     nume = "Refren" },
       { tip = "postrefren", nume = "Post-Refren" },
       { tip = "strofa",     nume = "Strofă 2" },
+      { tip = "prerefren",  nume = "Pre-Refren" },
       { tip = "refren",     nume = "Refren" },
       { tip = "solo",       nume = "Solo" },
       { tip = "bridge",     nume = "Bridge" },
