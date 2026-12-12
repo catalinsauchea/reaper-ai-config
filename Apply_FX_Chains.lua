@@ -546,7 +546,7 @@ local function set_pan(tr, role)
   end
 end
 
-local function apply_track(tr)
+local function apply_track(tr, counts)
   local role = role_for_track(tr)
   if not role or role == "reference" or role == "metronome" or role == "parallel" then
     if role == "reference" then
@@ -580,7 +580,7 @@ local function main()
   local track_count = reaper.CountTracks(0)
   for i = 0, track_count - 1 do
     local tr = reaper.GetTrack(0, i)
-    local role = apply_track(tr)
+    local role = apply_track(tr, counts)
     if role then
       counts.piste = counts.piste + 1
       counts.roluri[role] = (counts.roluri[role] or 0) + 1
